@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RailNet | Railway Graph Visualizer</title>
+<style>
+:root{--navy:#101d35;--blue:#3978f6;--cyan:#21c6c8;--bg:#f3f6fb;--text:#17243a;--muted:#8491a5;--border:#e6ebf2;--green:#16a779;--yellow:#f5bd45}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
+.app{min-height:100vh;display:flex}.sidebar{width:235px;background:var(--navy);color:white;padding:28px 18px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 35px}.brand-icon{width:43px;height:43px;background:linear-gradient(135deg,#3978f6,#21c6c8);border-radius:12px;display:grid;place-items:center;font-size:23px}.brand h2{margin:0;font-size:21px;letter-spacing:1px}.brand small{color:#9cacc5;font-size:10px;letter-spacing:2px}
+.menu-label{color:#7789a5;font-size:10px;letter-spacing:2px;padding:0 12px;margin:18px 0 12px}.nav-item{padding:13px 14px;border-radius:9px;color:#b7c5d9;margin-bottom:7px;font-size:14px}.nav-item.active{background:#263e62;color:white;border-left:3px solid var(--cyan)}
+.sidebar-bottom{margin-top:65px;padding:15px;background:#1b2c48;border-radius:10px;font-size:12px;color:#b7c5d9;line-height:1.7}.main{flex:1;min-width:0}.topbar{height:75px;background:white;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;padding:0 32px;color:#69778b;font-size:14px}.topbar strong{color:var(--text)}.profile{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--text)}.avatar{width:36px;height:36px;border-radius:50%;background:#e2edff;color:var(--blue);display:grid;place-items:center;font-weight:bold}
+.content{padding:30px;max-width:1450px;margin:auto}.page-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:25px}.page-heading h1{font-size:25px;margin:0 0 7px}.page-heading p{margin:0;color:var(--muted);font-size:13px}.live{color:var(--green);background:#e8f8f1;padding:9px 14px;border-radius:30px;font-size:12px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:22px}.stat-card{background:white;padding:19px;border:1px solid var(--border);border-radius:12px;box-shadow:0 3px 12px #243a5708}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.stat-card h2{margin:13px 0 4px;font-size:27px;color:var(--navy)}.stat-card small{color:var(--muted);font-size:11px}
+.panel{background:white;border:1px solid var(--border);border-radius:13px;margin-bottom:21px;box-shadow:0 3px 12px #243a5708;overflow:hidden}.panel-header{padding:19px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.panel-header h3{margin:0;font-size:15px}.panel-header p{color:var(--muted);font-size:11px;margin:5px 0 0}.panel-body{padding:22px}
+.graph-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:20px}.graph-board{background:#f8faff;border:1px solid #e9eef8;border-radius:12px;min-width:0;overflow:hidden}.graph-board svg{display:block;width:100%;height:auto}.edge{stroke:#aab8cb;stroke-width:3.5;stroke-linecap:round;transition:.3s}.edge.active{stroke:var(--cyan);stroke-width:5}.node circle{fill:white;stroke:#7b9bc9;stroke-width:3;transition:.3s}.node text{font-size:17px;font-weight:700;fill:#233b60;text-anchor:middle;dominant-baseline:middle;pointer-events:none}.node.visited circle{fill:#d9f8ec;stroke:var(--green)}.node.current circle{fill:#fff1c9;stroke:var(--yellow);stroke-width:5}.node.current text{fill:#79520c}
+.graph-side{display:flex;flex-direction:column;gap:12px}.mini-card{border:1px solid var(--border);border-radius:10px;padding:14px}.mini-card h4{margin:0 0 10px;font-size:12px}.mini-card p{margin:6px 0;color:var(--muted);font-size:11px}.legend-row{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:11px;color:#64748b}.legend-dot{height:11px;width:11px;border-radius:50%}.unvisited{background:white;border:2px solid #7b9bc9}.visited{background:#d9f8ec;border:2px solid var(--green)}.current{background:#fff1c9;border:2px solid var(--yellow)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.control-group{display:flex;flex-direction:column;gap:6px}.control-group label{color:var(--muted);font-size:11px;font-weight:600}select{padding:11px 14px;border:1px solid var(--border);border-radius:8px;background:white;min-width:135px;color:var(--text);outline:none}
+.btn{padding:11px 17px;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-1px)}.btn-blue{background:var(--blue);color:white}.btn-dark{background:var(--navy);color:white}.btn-light{background:#edf2fa;color:#334966}.btn-green{background:#e5f7ef;color:#13845f}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.result-box{padding:17px;background:#f8faff;border:1px solid #e8eef8;border-radius:10px}.result-box span{color:var(--muted);font-size:11px}.result-box h3{font-size:17px;margin:9px 0 0;color:var(--navy);overflow-wrap:anywhere}.status-message{padding:14px 16px;background:#eef5ff;border-left:4px solid var(--blue);border-radius:7px;color:#36577f;font-size:12px;margin-top:15px;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:12px}th{background:#f4f7fc;color:#56677f;text-align:left}td,th{padding:14px;border-bottom:1px solid var(--border)}td{color:#506078}tr:last-child td{border-bottom:none}footer{text-align:center;padding:22px;color:var(--muted);font-size:11px}
+@media(max-width:850px){.sidebar{display:none}.stats{grid-template-columns:repeat(2,1fr)}.graph-layout{grid-template-columns:1fr}.graph-side{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:550px){.content{padding:17px}.topbar{padding:0 17px}.stats{gap:10px}.stat-card{padding:13px}.stat-card h2{font-size:22px}.results-grid{grid-template-columns:1fr}.graph-side{grid-template-columns:1fr}.page-heading h1{font-size:21px}.table-scroll{overflow-x:auto}table{min-width:520px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-icon">🚆</div><div><h2>RailNet</h2><small>GRAPH ANALYTICS</small></div></div>
+ <p class="menu-label">MAIN MENU</p>
+ <div class="nav-item active">▦ &nbsp; Dashboard</div><div class="nav-item">◎ &nbsp; Railway Network</div><div class="nav-item">↗ &nbsp; Graph Traversal</div><div class="nav-item">▤ &nbsp; Analysis & Reports</div>
+ <p class="menu-label">INFORMATION</p><div class="nav-item">ⓘ &nbsp; About Project</div>
+ <div class="sidebar-bottom"><strong>PROJECT MODULE</strong><p>Railway Route Connectivity System</p><p>Graph Theory · BFS · DFS</p></div>
+</aside>
+<main class="main">
+<header class="topbar"><div>Project / <strong>Dashboard</strong></div><div class="profile"><div class="avatar">M</div>MCA Project</div></header>
+<div class="content">
+ <div class="page-heading"><div><h1>Railway Network Dashboard</h1><p>Monitor railway station connectivity and visualize graph traversal algorithms.</p></div><span class="live">● SYSTEM READY</span></div>
+ <section class="stats">
+  <div class="stat-card"><div class="stat-top">Total Stations <span>🚉</span></div><h2>5</h2><small>Registered railway stations</small></div>
+  <div class="stat-card"><div class="stat-top">Railway Routes <span>↔</span></div><h2>6</h2><small>Direct connections</small></div>
+  <div class="stat-card"><div class="stat-top">Visited Stations <span>✓</span></div><h2 id="visitedCount">0</h2><small>During current traversal</small></div>
+  <div class="stat-card"><div class="stat-top">Network Status <span>◉</span></div><h2 id="networkStatus">Connected</h2><small>Connectivity analysis</small></div>
+ </section>
+ <section class="panel"><div class="panel-header"><div><h3>Railway Network Visualization</h3><p>Stations are vertices and direct railway routes are edges.</p></div><span class="live">UNDIRECTED GRAPH</span></div>
+ <div class="panel-body"><div class="graph-layout"><div class="graph-board"><svg viewBox="0 0 620 370">
+  <line id="edge-AB" class="edge" x1="100" y1="100" x2="310" y2="65"/><line id="edge-AD" class="edge" x1="100" y1="100" x2="155" y2="290"/><line id="edge-BC" class="edge" x1="310" y1="65" x2="520" y2="140"/><line id="edge-BD" class="edge" x1="310" y1="65" x2="155" y2="290"/><line id="edge-CE" class="edge" x1="520" y1="140" x2="450" y2="300"/><line id="edge-DE" class="edge" x1="155" y1="290" x2="450" y2="300"/>
+  <g class="node" id="node-A"><circle cx="100" cy="100" r="29"/><text x="100" y="100">A</text></g>
+  <g class="node" id="node-B"><circle cx="310" cy="65" r="29"/><text x="310" y="65">B</text></g>
+  <g class="node" id="node-C"><circle cx="520" cy="140" r="29"/><text x="520" y="140">C</text></g>
+  <g class="node" id="node-D"><circle cx="155" cy="290" r="29"/><text x="155" y="290">D</text></g>
+  <g class="node" id="node-E"><circle cx="450" cy="300" r="29"/><text x="450" y="300">E</text></g>
+ </svg></div>
+ <div class="graph-side"><div class="mini-card"><h4>STATION LEGEND</h4><div class="legend-row"><span class="legend-dot unvisited"></span>Unvisited Station</div><div class="legend-row"><span class="legend-dot visited"></span>Visited Station</div><div class="legend-row"><span class="legend-dot current"></span>Current Station</div></div>
+ <div class="mini-card"><h4>NETWORK DETAILS</h4><p>Graph Type: Undirected</p><p>Vertices: 5</p><p>Edges: 6</p><p>Starting Node: Selected below</p></div></div></div></div></section>
+ <section class="panel"><div class="panel-header"><div><h3>Traversal Controls</h3><p>Select an algorithm and run the station traversal.</p></div></div><div class="panel-body"><div class="controls">
+  <div class="control-group"><label for="startNode">STARTING STATION</label><select id="startNode"><option value="A">Station A</option><option value="B">Station B</option><option value="C">Station C</option><option value="D">Station D</option><option value="E">Station E</option></select></div>
+  <div class="control-group"><label for="speed">ANIMATION SPEED</label><select id="speed"><option value="1500">Slow</option><option value="900" selected>Normal</option><option value="400">Fast</option></select></div>
+  <button class="btn btn-blue" id="bfsBtn">▶ Run BFS</button><button class="btn btn-dark" id="dfsBtn">▶ Run DFS</button><button class="btn btn-green" id="connectBtn">✓ Check Connectivity</button><button class="btn btn-light" id="resetBtn">↻ Reset</button>
+ </div></div></section>
+ <section class="panel"><div class="panel-header"><div><h3>Traversal Results & Analysis</h3><p>Real-time output of the selected graph algorithm.</p></div></div><div class="panel-body">
+  <div class="results-grid"><div class="result-box"><span>SELECTED ALGORITHM</span><h3 id="algorithmName">Not Started</h3></div><div class="result-box"><span>CURRENT STATION</span><h3 id="currentStation">--</h3></div><div class="result-box"><span>VISITED STATIONS</span><h3 id="visitedStations">0 / 5</h3></div><div class="result-box"><span>TRAVERSAL ORDER</span><h3 id="traversalOrder">--</h3></div></div>
+  <div class="status-message" id="statusMessage">Welcome! Select BFS or DFS to start visualizing railway station traversal.</div>
+ </div></section>
+ <section class="panel"><div class="panel-header"><div><h3>Algorithm Comparison</h3><p>Performance comparison of BFS and DFS.</p></div></div><div class="panel-body table-scroll"><table><thead><tr><th>Parameter</th><th>BFS</th><th>DFS</th></tr></thead><tbody>
+ <tr><td>Full Form</td><td>Breadth First Search</td><td>Depth First Search</td></tr><tr><td>Data Structure</td><td>Queue</td><td>Stack / Recursion</td></tr><tr><td>Traversal Method</td><td>Level by level</td><td>Depth wise</td></tr><tr><td>Time Complexity</td><td>O(V + E)</td><td>O(V + E)</td></tr><tr><td>Auxiliary Space</td><td>O(V)</td><td>O(V)</td></tr><tr><td>Application</td><td>Shortest path in unweighted graphs</td><td>Path exploration and connectivity</td></tr>
+ </tbody></table></div></section>
+</div><footer>RAILNET GRAPH ANALYTICS · MCA PROJECT · BFS & DFS</footer>
+</main></div>
+<script>
+const graph={A:["B","D"],B:["A","C","D"],C:["B","E"],D:["A","B","E"],E:["C","D"]};
+let timer=null,running=false;
+function bfs(start){let q=[start],seen=new Set([start]),order=[];while(q.length){let n=q.shift();order.push(n);for(let x of graph[n])if(!seen.has(x)){seen.add(x);q.push(x)}}return order}
+function dfs(start){let seen=new Set(),order=[];function visit(n){seen.add(n);order.push(n);for(let x of graph[n])if(!seen.has(x))visit(x)}visit(start);return order}
+function clearDisplay(){document.querySelectorAll(".node").forEach(n=>n.classList.remove("visited","current"));document.querySelectorAll(".edge").forEach(e=>e.classList.remove("active"));document.getElementById("visitedCount").textContent="0";document.getElementById("visitedStations").textContent="0 / 5";document.getElementById("traversalOrder").textContent="--";document.getElementById("currentStation").textContent="--"}
+function resetAll(){clearInterval(timer);timer=null;running=false;clearDisplay();document.getElementById("algorithmName").textContent="Not Started";document.getElementById("networkStatus").textContent="Connected";document.getElementById("statusMessage").textContent="System reset successfully. Select BFS or DFS to start.";document.getElementById("bfsBtn").disabled=false;document.getElementById("dfsBtn").disabled=false}
+function runAlgorithm(type){if(running)return;clearDisplay();let start=document.getElementById("startNode").value,delay=Number(document.getElementById("speed").value),order=type==="BFS"?bfs(start):dfs(start);running=true;document.getElementById("bfsBtn").disabled=true;document.getElementById("dfsBtn").disabled=true;document.getElementById("algorithmName").textContent=type==="BFS"?"Breadth First Search":"Depth First Search";document.getElementById("statusMessage").textContent=type+" traversal started from Station "+start+".";let i=0;timer=setInterval(()=>{if(i>0)document.getElementById("node-"+order[i-1]).classList.remove("current");if(i<order.length){let s=order[i];document.getElementById("node-"+s).classList.add("visited","current");document.getElementById("currentStation").textContent="Station "+s;document.getElementById("visitedStations").textContent=(i+1)+" / 5";document.getElementById("visitedCount").textContent=i+1;document.getElementById("traversalOrder").textContent=order.slice(0,i+1).join(" → ");document.getElementById("statusMessage").textContent="Step "+(i+1)+": Visiting Station "+s+".";if(i>0){let prev=order[i-1],edge=document.getElementById("edge-"+prev+s)||document.getElementById("edge-"+s+prev);if(edge)edge.classList.add("active")}i++}else{clearInterval(timer);timer=null;running=false;document.getElementById("node-"+order[order.length-1]).classList.remove("current");document.getElementById("statusMessage").textContent=type+" traversal completed successfully. All "+order.length+" reachable stations have been visited.";document.getElementById("bfsBtn").disabled=false;document.getElementById("dfsBtn").disabled=false}},delay)}
+function checkConnectivity(){if(running)return;clearDisplay();let result=bfs("A"),connected=result.length===Object.keys(graph).length;document.getElementById("networkStatus").textContent=connected?"Connected":"Disconnected";document.getElementById("algorithmName").textContent="Connectivity Check";document.getElementById("visitedStations").textContent=result.length+" / 5";document.getElementById("visitedCount").textContent=result.length;document.getElementById("traversalOrder").textContent=result.join(" → ");result.forEach(s=>document.getElementById("node-"+s).classList.add("visited"));document.getElementById("statusMessage").textContent=connected?"The railway network is CONNECTED. Every station is reachable from Station A.":"The railway network is DISCONNECTED. Some stations cannot be reached."}
+document.getElementById("bfsBtn").addEventListener("click",()=>runAlgorithm("BFS"));
+document.getElementById("dfsBtn").addEventListener("click",()=>runAlgorithm("DFS"));
+document.getElementById("connectBtn").addEventListener("click",checkConnectivity);
+document.getElementById("resetBtn").addEventListener("click",resetAll);
+</script>
+</body>
+</html>
